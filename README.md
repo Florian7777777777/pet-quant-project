@@ -1,31 +1,27 @@
-# 🐾 Pet Industry Quantitative Strategy Project  
-# 🐾 宠物行业量化选股策略项目
+# 🐶 Pet Industry Quant Strategy Project  
+宠物行业量化选股策略项目  
+
+---
+
+## 👤 Author 作者
+XUE Florian  
+
+MSc Mathematics & Mechanics  
+Université Paris-Saclay  
 
 ---
 
 ## 📌 Project Overview 项目简介
 
-This project builds a quantitative equity selection strategy focused on the pet industry and related consumer stocks.  
-The strategy uses momentum and volatility factors to rank stocks and constructs a portfolio based on top-ranked assets.
+This project builds a simple quantitative trading strategy based on:
 
-本项目构建了一个基于宠物行业及相关消费类股票的量化选股策略。  
-通过结合动量因子（Momentum）和波动率因子（Volatility）进行横截面排序，构建投资组合。
+- Momentum factor (20-day return)
+- Volatility factor (20-day risk)
 
----
+The strategy selects top-ranked stocks daily and constructs a portfolio.
 
-## 📊 Data Source 数据来源
-
-- Data provider: yfinance  
-- Time range: 2018-01-01 to 2024-12-31  
-
-Stocks:
-- ZTS (Zoetis)
-- IDXX (Idexx Laboratories)
-- CHWY (Chewy)
-- WOOF (Petco)
-
-Benchmark:
-- SPY (S&P 500 ETF)
+本项目基于动量和波动率构建一个简单的量化选股策略，
+每日选择评分最高的股票进行组合投资，并进行回测分析。
 
 ---
 
@@ -33,25 +29,26 @@ Benchmark:
 
 ### 1. Factor Construction 因子构建
 
-Momentum (20-day):  
-momentum = (P_t / P_{t-20}) - 1  
+- **Momentum (动量因子)**  
+  20-day return:
+  
+  momentum_20 = pct_change(close, 20)
 
-Volatility (20-day):  
-Standard deviation of daily returns over the past 20 days  
+- **Volatility (波动率因子)**  
+  20-day rolling std of returns:
+  
+  volatility_20 = rolling_std(return, 20)
 
 ---
 
-### 2. Ranking 排序方法
+### 2. Ranking 排序逻辑
 
-For each trading day:
+- Higher momentum → better  
+- Lower volatility → better  
 
-- Rank by momentum (descending)
-- Rank by volatility (ascending)
+Final score:
 
-Combined score:
-score = rank(momentum) + rank(volatility)
-
-Select top N stocks (N = 2)
+score = rank(momentum_20) - rank(volatility_20)
 
 ---
 
@@ -59,14 +56,14 @@ Select top N stocks (N = 2)
 
 - Equal-weighted portfolio  
 - Daily rebalancing  
-- Use next-day return to avoid look-ahead bias  
+- Use next-day return (avoid look-ahead bias)
 
 ---
 
-## 📈 Backtest Results 回测结果
+## 📊 Backtest Results 回测结果
 
 | Metric | Value |
-|--------|--------|
+|------|------|
 | Annual Return | ~10.7% |
 | Annual Volatility | ~31.4% |
 | Sharpe Ratio | ~0.34 |
@@ -82,7 +79,8 @@ The strategy is compared against SPY (S&P 500 ETF):
 - Experiences higher drawdown  
 - Indicates factor effectiveness but limited stability  
 
-Generated figure:
+Generated figure:  
+
 output/strategy_vs_benchmark.png
 
 ---
@@ -108,30 +106,19 @@ pet_quant_project/
 ## ▶️ How to Run 如何运行
 
 pip install pandas yfinance matplotlib  
-python main.py
+python main.py  
 
 ---
 
-## 🚀 Future Improvements 后续优化方向
+## 🚀 Future Improvements 未来优化方向
 
+- Add more factors (RSI, MACD, volume)  
+- Use machine learning models  
 - Expand stock universe  
-- Add transaction cost  
 - Improve risk control  
-- Add more factors  
-- Improve Sharpe ratio  
 
 ---
 
-## 🧠 Key Takeaways 项目总结
+## ⭐ Notes
 
-- Built full pipeline: Data → Factor → Strategy → Backtest → Evaluation  
-- Demonstrated factor-based stock selection  
-- Identified limitations in risk control  
-
----
-
-## 👤 Author
-
-Florian  
-Master Student in Mathematics & Mechanics  
-Université Paris-Saclay
+This is a beginner-level quantitative project for learning and demonstration purposes.
